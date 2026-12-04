@@ -1,5 +1,7 @@
 # SysAdmin Toolkit
 
+[![Tests](https://github.com/mertdemirbas/SysAdmin-Toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/mertdemirbas/SysAdmin-Toolkit/actions/workflows/tests.yml)
+
 A small collection of read-only local administration scripts for Linux and Windows. No proprietary code, network telemetry or automatic remediation.
 
 ## Linux
@@ -15,3 +17,10 @@ Run `bash tests/test_inventory.sh` on Linux. Syntax, help, invalid arguments and
 Add targeted systemd diagnostics, certificate inventory and Windows automated tests. Keep all default actions read-only.
 
 MIT licensed. Contributions welcome.
+
+## Related projects
+
+- [InfraGuard](https://github.com/mertdemirbas/InfraGuard) — Read-only Linux health checks.
+- [LogPilot](https://github.com/mertdemirbas/LogPilot) — Local log and Oracle error-code summaries.
+
+These are independent early-stage projects; the links do not imply implemented integrations.
