@@ -1,0 +1,52 @@
+name: Publish v0.1.0 preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.1.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-v0.1.0
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tests/test_inventory.sh
+  verify-windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $data = .\windows\Get-SystemInventory.ps1 -ServiceName W32Time | ConvertFrom-Json
+          if (-not $data.OS -or $data.TotalMemoryKiB -le 0 -or @($data.Disks).Count -lt 1 -or @($data.Services).Count -ne 1) { throw 'Inventory smoke test failed' }
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [verify, verify-windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the initial preview once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v0.1.0 already exists; no changes."
+            exit 0
+          fi
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SysAdmin-Toolkit v0.1.0 - Initial preview" --notes-file CHANGELOG.md --prerelease
