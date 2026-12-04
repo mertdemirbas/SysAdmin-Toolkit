@@ -1,0 +1,24 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/test_inventory.sh
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inventory JSON
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $data = .\windows\Get-SystemInventory.ps1 -ServiceName W32Time | ConvertFrom-Json
+          if (-not $data.OS -or -not $data.Version -or $data.TotalMemoryKiB -le 0) { throw 'Invalid OS or memory data' }
+          if (@($data.Disks).Count -lt 1) { throw 'No fixed disks found' }
+          if (@($data.Services).Count -ne 1 -or $data.Services[0].Name -ne 'W32Time') { throw 'Service result missing' }
